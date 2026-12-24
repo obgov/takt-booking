@@ -5,11 +5,24 @@ use laravel::{
 };
 use serde_json::{Value, json};
 use std::{env, process::ExitCode, time::Duration};
-use tokio_postgres::{Client, NoTls};
+use tokio_postgres::Client;
+use tokio_postgres_rustls::MakeRustlsConnect;
+static WAKE: tokio::sync::Notify = tokio::sync::Notify::const_new();
 
 async fn connect() -> Result<Client, tokio_postgres::Error> {
-    let (db, connection) =
-        tokio_postgres::connect(&env::var("DATABASE_URL").unwrap(), NoTls).await?;
+    let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    let tls = rustls::ClientConfig::builder_with_provider(
+        rustls::crypto::aws_lc_rs::default_provider().into(),
+    )
+    .with_safe_default_protocol_versions()
+    .unwrap()
+    .with_root_certificates(roots)
+    .with_no_client_auth();
+    let (db, connection) = tokio_postgres::connect(
+        &env::var("DATABASE_URL").unwrap(),
+        MakeRustlsConnect::new(tls),
+    )
+    .await?;
     tokio::spawn(async move {
         if let Err(e) = connection.await {
             eprintln!("{e}");
@@ -46,6 +59,9 @@ async fn booking(req: Request) -> Response {
         .await
     {
         Ok(row) => {
+            if x["op"] == "book" {
+                WAKE.notify_one();
+            }
             let mut data: Value = row.get(0);
             let sid = data["token"].take();
             let mut response = Json(data).into_response();
@@ -91,6 +107,11 @@ async fn deliver() {
                 .query("select payload from events where not sent limit 20", &[])
                 .await
             {
+                if rows.is_empty() {
+                    drop(db);
+                    WAKE.notified().await;
+                    continue;
+                }
                 for row in rows {
                     let data: Value = row.get(0);
                     if http

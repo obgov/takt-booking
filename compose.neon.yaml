@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:8787:8000"]
+    environment:
+      DATABASE_URL: 'postgresql://neondb_owner:npg_rjExd61ugaiU@ep-proud-rain-bhqa4moz-pooler.c-10.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require'
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8000
+      SESSION_DRIVER: cookie
+      APP_NAME: Такт
+      APP_ENV: local
+      APP_URL: http://127.0.0.1:8787
+      APP_KEY: ${APP_KEY:?Run setup first}
+    restart: unless-stopped
