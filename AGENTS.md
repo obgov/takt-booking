@@ -6,7 +6,7 @@ This application uses Laravel Rust, PostgreSQL, Vue 3, Inertia, TypeScript, Vite
 
 Read the relevant guides bundled with the version in Cargo.lock. Locate them from the repository root with `node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs`. With the local Docker development setup, the script can copy the guides from `takt-build` into the ignored `target/framework-docs` directory. Start with `documentation.md`.
 
-- `src/main.rs` starts the app library. `src/app.rs` registers services, middleware, ticks and routes.
+- `src/main.rs` starts the app library. `src/app.rs` registers services, middleware and routes.
 - `src/routes/`, `src/http/handlers/`, `src/http/middleware/` and `src/http/guards.rs` define the HTTP contract, role checks and token authentication.
 - `src/config/` holds framework settings. The booking event in `src/events/` triggers a listener under `src/listeners/` after commit.
 - `src/accounts.rs` manages roles and sessions. `src/bookings.rs` handles bookings, and `src/schedule.rs` evaluates Moscow time slots.

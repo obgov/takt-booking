@@ -1,7 +1,8 @@
-use laravel::model::model;
+use laravel::{Enum, model::model};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// История вебхуков сохраняется после снятия ID с очереди и отмены записи.
+/// История вебхуков сохраняется после обработки очереди и отмены брони.
 #[model(table = "events")]
 pub struct WebhookEvent {
     pub id: i32,
@@ -17,4 +18,14 @@ pub struct WebhookEvent {
 #[model(table = "webhook_outbox")]
 pub struct WebhookOutbox {
     pub id: i32,
+    #[default]
+    pub status: OutboxStatus,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum OutboxStatus {
+    Pending,
+    InProgress,
+    Processed,
 }

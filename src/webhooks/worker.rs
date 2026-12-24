@@ -18,15 +18,15 @@ impl Worker {
 
     async fn drain(&self, sender: &Sender) -> laravel::Result<()> {
         loop {
-            let (events, more) = repository::take().await?;
-            let count = events.len();
-            if count > 0 {
-                let sent = sender.send(events).await?;
-                if !sent.is_empty() {
-                    repository::mark_sent(&sent).await?;
-                }
-                tracing::info!(sent = sent.len(), count, "Webhook batch processed");
+            let batch = repository::claim().await?;
+            if batch.ids.is_empty() {
+                return Ok(());
             }
+            let more = batch.may_have_more();
+            let count = batch.events.len();
+            let sent = sender.send(batch.events).await?;
+            repository::finish(&batch.ids, &sent).await?;
+            tracing::info!(sent = sent.len(), count, "Webhook batch processed");
             if !more {
                 return Ok(());
             }
@@ -47,7 +47,7 @@ pub async fn run() -> laravel::Result<()> {
     let mut pending = 1;
     loop {
         if let Err(error) = worker.drain(sender).await {
-            // Сбрасываем признак активного цикла, чтобы следующий тик мог подобрать очередь.
+            // Разрешаем следующему событию бронирования снова запустить обработку очереди.
             worker.signals.store(0, Ordering::Release);
             return Err(error);
         }

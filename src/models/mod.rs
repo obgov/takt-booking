@@ -7,4 +7,4 @@ pub use calendar::Calendar;
 mod booking;
 pub use booking::Booking;
 mod webhook_event;
-pub use webhook_event::{WebhookEvent, WebhookOutbox};
+pub use webhook_event::{OutboxStatus, WebhookEvent, WebhookOutbox};
