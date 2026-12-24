@@ -11,6 +11,7 @@ type Data = {
   items: { id: string; title: string; c: string; t: number }[];
 };
 const data = ref<Data>(),
+  loadFailed = ref(false),
   view = ref("calendar"),
   day = ref(0),
   slot = ref(0),
@@ -83,7 +84,10 @@ async function call(op = "", args = {}) {
   }
 }
 onMounted(async () => {
-  if (!(await call())) return;
+  if (!(await call())) {
+    loadFailed.value = true;
+    return;
+  }
   if (location.pathname === "/admin") await action("admin");
   if (location.pathname === "/client") await action("items");
 });
@@ -405,7 +409,7 @@ async function cancel(id: string) {
     </dialog>
   </template>
   <div id="toast">{{ msg }}</div>
-  <main v-if="!data">
+  <main v-if="loadFailed">
     <button @click="go('calendar', 'forma')">Открыть демо-календарь</button>
   </main>
 </template>
