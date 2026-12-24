@@ -134,6 +134,8 @@ async fn deliver() {
 }
 fn web(r: &mut Router) {
     r.get("/", page);
+    r.get("/admin", page);
+    r.get("/client", page);
     r.get("/c/{id}", page);
 }
 fn api(r: &mut Router) {

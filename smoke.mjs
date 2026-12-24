@@ -17,10 +17,25 @@ function client(i) {
 const clients=[0,1,2,3].map(client)
 const [admin,...users]=clients
 await admin('login',{code:'1234'},400)
-await Promise.all(clients.map(send=>send('login')))
-const config={title:'Проверка',days:'0123456',a:9,b:18,cap:2}
+await admin('login',{role:'admin'})
+await Promise.all(users.map(send=>send('login')))
+const config={title:'Проверка',schedule:{1:{a:9,b:11,cap:1},2:{a:15,b:18,cap:2}}}
 const cal=await admin('save',config)
-const slot={c:cal.mine,t:cal.slots.at(-1)[0]}
+await users[0]('save',{...config,role:'admin'},400)
+await admin('save',{schedule:{}},400)
+await admin('save',{schedule:{0:{a:11,b:11,cap:1}}},400)
+assert.deepEqual(cal.c.schedule,config.schedule)
+assert.equal(cal.slots.length,20)
+for(const [ms,n,cap] of cal.slots){
+ const dt=new Date(ms+10800000)
+ const rule=config.schedule[dt.getUTCDay()]
+ assert.equal(n,rule.cap)
+ assert.equal(cap,rule.cap)
+ assert.ok(dt.getUTCHours()>=rule.a && dt.getUTCHours()<rule.b)
+}
+const slot={c:cal.mine,t:cal.slots.find(t=>t[2]===2)[0]}
+await admin('book',slot,400)
+await users[0]('book',{...slot,t:slot.t-3600000},400)
 const results=await Promise.all(users.map(send=>send('book',slot,0)))
 const winners=results.map((r,i)=>r.items?.length?i:-1).filter(i=>i>=0)
 assert.equal(winners.length,2)
@@ -30,10 +45,18 @@ const {id}=results[winners[0]].items[0]
 assert.equal((await owner('book',slot)).items.length,1)
 await loser('cancel',{id})
 assert.equal((await owner('')).items.length,1)
-await admin('save',{...config,cap:1},400)
+const single={schedule:{2:{a:15,b:18,cap:1}}}
+await admin('save',single,400)
+await admin('save',{schedule:{1:config.schedule[1]}},400)
+assert.equal((await admin('')).visits.length,2)
+assert.deepEqual((await owner('',{c:cal.mine})).visits,[])
+await admin('cancel',{id},400)
 assert.equal((await owner('cancel',{id})).items.length,0)
 assert.equal((await loser('book',slot)).items.length,1)
-const second=await owner('save',{...config,cap:1})
+const other=client(4)
+await other('login',{role:'admin'})
+assert.deepEqual((await other('',{c:cal.mine})).visits,[])
+const second=await other('save',single)
 const next={c:second.mine,t:second.slots.at(-1)[0]}
 assert.equal((await loser('book',next)).items.length,2)
 await users[winners[1]]('book',next,400)
