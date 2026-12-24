@@ -1,0 +1,8 @@
+node_modules
+target
+public
+.git
+*.zip
+.env*
+.gitignore
+compose.neon.yaml

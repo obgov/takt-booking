@@ -1,0 +1,234 @@
+@import "tailwindcss/utilities.css";
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f6f9;
+  color: #202134;
+  font: 15px Arial;
+  min-width: 1120px;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e6e5ec;
+}
+nav,
+main {
+  width: 1060px;
+  margin: auto;
+}
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+nav {
+  height: 80px;
+}
+strong {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin-right: 44px;
+  cursor: pointer;
+}
+strong:before {
+  content: "◒";
+  color: #6547ee;
+  margin-right: 9px;
+}
+button,
+input,
+select {
+  font: inherit;
+  border: 1px solid #dedee8;
+  border-radius: 12px;
+  background: white;
+  padding: 13px 18px;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  border-color: #7055ef;
+  color: #6245df;
+}
+button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+nav button {
+  border: 0;
+  font-size: 14px;
+}
+.on,
+.on:hover {
+  background: #6346e9;
+  color: white;
+  border-color: #6346e9;
+}
+.right {
+  margin-left: auto;
+}
+main {
+  padding: 36px 0;
+}
+.hero {
+  background: #23203e;
+  color: white;
+  border-radius: 24px;
+  padding: 32px 38px;
+  position: relative;
+  overflow: hidden;
+}
+.art {
+  position: absolute;
+  right: -30px;
+  top: -104px;
+  width: 460px;
+  height: 420px;
+  transform: rotate(-26deg);
+}
+i {
+  position: absolute;
+  border: 3px solid #b5a4ff;
+  border-radius: 100%;
+  width: 205px;
+  height: 345px;
+  top: 35px;
+}
+h1 {
+  font-size: 36px;
+  letter-spacing: -1px;
+  margin: 12px 0 18px;
+}
+h2 {
+  font-size: 21px;
+  margin: 0 0 20px;
+}
+small {
+  font-size: 14px;
+  color: #727489;
+}
+.hero small {
+  color: #c8bfff;
+}
+.box,
+dialog {
+  background: white;
+  border: 1px solid #e7e6ee;
+  border-radius: 22px;
+  padding: 30px;
+  margin-top: 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin: 18px 0 28px;
+}
+.grid button {
+  padding: 13px 5px;
+}
+.grid b {
+  display: block;
+  font-size: 23px;
+  margin-top: 6px;
+}
+.grid span {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.foot {
+  border-top: 1px solid #eeeef4;
+  padding-top: 22px;
+}
+.foot button {
+  padding: 16px 32px;
+}
+dialog {
+  margin: auto;
+  width: 420px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #17153166;
+}
+input,
+select {
+  margin: 8px 0 16px;
+  width: 100%;
+}
+label {
+  display: block;
+  flex: 1;
+}
+a {
+  color: #6043dd;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #22203b;
+  color: white;
+  padding: 18px 28px;
+  border-radius: 14px;
+  z-index: 5;
+}
+#toast:empty {
+  display: none;
+}
+p {
+  line-height: 1.55;
+}
+.active {
+  color: #6346e9;
+  background: #f2efff;
+}
+input[type="checkbox"] {
+  width: auto;
+  margin-right: 6px;
+  accent-color: #6346e9;
+}
+.weekday {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 2fr 1fr;
+  align-items: center;
+  gap: 20px;
+  min-height: 58px;
+  border-bottom: 1px solid #eeeef4;
+}
+.weekday input,
+.weekday select {
+  margin: 0;
+  padding: 9px 12px;
+}
+.weekday label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.weekday input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+.single {
+  padding-left: 13px;
+}
+.headings {
+  min-height: 36px;
+  font-size: 14px;
+  color: #727489;
+}
+.actions {
+  height: 24px;
+}
