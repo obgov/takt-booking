@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+public/build/
+storage/
+*.log
+*.db
+*.sqlite*
+.idea/
+.vscode/
+.DS_Store

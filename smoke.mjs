@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+const base = process.env.BASE_URL || 'http://127.0.0.1:8787'
+const seed = String(Date.now()).slice(-8)
+function client(i) {
+  let cookie = ''
+  return async function send(op, fields={}, expected=200) {
+    const res = await fetch(base+'/api/booking', {
+      method:'POST', headers:{'Content-Type':'application/json',cookie},
+      body: JSON.stringify({op,...(op==='login'?{phone:'79'+seed+i,name:'Тест Клиент',code:'0000'}:{}),...fields})
+    })
+    if(res.headers.has('set-cookie')) cookie=res.headers.get('set-cookie').split(';')[0]
+    const v=await res.json()
+    if(expected) assert.equal(res.status,expected,JSON.stringify(v).slice(0,200))
+    return v
+  }
+}
+const clients=[0,1,2,3].map(client)
+const [admin,...users]=clients
+await admin('login',{code:'1234'},400)
+await Promise.all(clients.map(send=>send('login')))
+const config={title:'Проверка',days:'0123456',a:9,b:18,cap:2}
+const cal=await admin('save',config)
+const slot={c:cal.mine,t:cal.slots.at(-1)[0]}
+const results=await Promise.all(users.map(send=>send('book',slot,0)))
+const winners=results.map((r,i)=>r.items?.length?i:-1).filter(i=>i>=0)
+assert.equal(winners.length,2)
+const loser=users[results.findIndex(r=>r.error)]
+const owner=users[winners[0]]
+const {id}=results[winners[0]].items[0]
+assert.equal((await owner('book',slot)).items.length,1)
+await loser('cancel',{id})
+assert.equal((await owner('')).items.length,1)
+await admin('save',{...config,cap:1},400)
+assert.equal((await owner('cancel',{id})).items.length,0)
+assert.equal((await loser('book',slot)).items.length,1)
+const second=await owner('save',{...config,cap:1})
+const next={c:second.mine,t:second.slots.at(-1)[0]}
+assert.equal((await loser('book',next)).items.length,2)
+await users[winners[1]]('book',next,400)
+console.log('OK: login, limits, concurrent writes, cancellation, ownership, multiple calendars, duplicate request')
